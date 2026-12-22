@@ -31,7 +31,7 @@ pub fn get_sleep_mode() -> Result<SleepMode, Box<dyn std::error::Error>> {
 
 pub fn suspend() -> Result<(), Box<dyn std::error::Error>> {
     if DRY_RUN {
-        println!("[DRY RUN] System suspension simulated");
+        tracing::info!("[DRY RUN] System suspension simulated");
         return Ok(())
     }
 

@@ -14,6 +14,7 @@ pub fn get_network_stats() -> Result<NetworkStats, Box<dyn std::error::Error>> {
         if element.trim_start().starts_with(NETWORK_INTERFACE) {
             let line_hints: Vec<&str> = element.split_whitespace().collect();
             if line_hints.len() < 10 {
+                
                 return Err("Invalid network statistics".into());
             }
             network_stat.rx_bytes = line_hints[1].parse::<u64>()?;
@@ -23,7 +24,7 @@ pub fn get_network_stats() -> Result<NetworkStats, Box<dyn std::error::Error>> {
         }
     }
 
-    return Err("Interface nowhere to be found".into());
+    return Err("".into());
     
 }
 

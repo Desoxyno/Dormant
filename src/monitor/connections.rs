@@ -43,7 +43,7 @@ pub fn parse_tcp_connections(content: &str) -> Result<Vec<TcpConnection>, Box<dy
         let line_hints: Vec<_> = line.split_whitespace().collect();
 
         if line_hints.len() < 4 {
-            return Err("Invalid TCP connection format".into());
+            return Err("".into());
         }
 
         let full_local_address = line_hints[1];
