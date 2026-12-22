@@ -1,0 +1,55 @@
+name: Dormant Server Deployment Workflow
+
+on: 
+  push:
+    tags:
+      - "v*"
+
+permissions: 
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Get Dormant Code
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Compile binaries
+        run: cargo build --release --workspace
+
+      - name: Create temp folder
+        run: | 
+          mkdir -p bin/ 
+          cp target/release/dormant bin/ 
+          cp target/release/dormant-updater bin/
+
+      - name: Verify executables
+        run: |
+          set -e
+          test -x bin/dormant
+          test -x bin/dormant-updater
+
+      - name: Create compressed executables
+        run: |
+          tar -cz -f dormant-linux-x86_64.tar.gz bin/dormant 
+          tar -cz -f dormant-updater-linux-x86_64.tar.gz bin/dormant-updater
+
+      - name: Generate SHA256
+        run: |
+          sha256sum dormant-linux-x86_64.tar.gz > checksums.txt
+          sha256sum dormant-updater-linux-x86_64.tar.gz >> checksums.txt
+
+      - name: Release binaries
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dormant-linux-x86_64.tar.gz 
+            dormant-updater-linux-x86_64.tar.gz 
+            checksums.txt
+
+          generate_release_notes: true
+          fail_on_unmatched_files: true
