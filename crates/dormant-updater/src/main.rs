@@ -27,11 +27,13 @@ fn main() {
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    // let local_version = get_version_dormant()?;
-
+    tracing::info!("Fetching local version...");
     let local_version = get_version_dormant()?;
+    tracing::info!("Local version: {}", local_version);
 
+    tracing::info!("Fetching latest release...");
     let remote_release: Release = fetch_latest_release()?;
+    tracing::info!("Latest release fetched");
 
     let remote_version = &remote_release.tag_name;
 
@@ -52,7 +54,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             extract_binaries(file_path)?;
 
             prepare_install()?;
-            
+
             backup_current_daemon()?;
 
             if is_service_active()? {
@@ -62,22 +64,35 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             match install_new_daemon() {
                 Ok(()) => {
                     tracing::info!("Installation successful");
-                    
-                    start_service()?;
+
+                    if let Err(error) = start_service() {
+                        tracing::error!("Failed to start new daemon: {}", error);
+                        rollback_install()?;
+                        start_service()?;
+                        return Err(error);
+                    }
 
                     if !is_service_active()? {
                         rollback_install()?;
+                        start_service()?;
                         return Err(std::io::Error::other("Dormant service failed to start").into());
                     }
 
+                    if Path::new("/opt/dormant/bin/dormant.backup").try_exists()? {
+                        remove_file("/opt/dormant/bin/dormant.backup")?;
+                    }
+
                     remove_dir_all("/tmp/dormant_temp/")?;
-                    remove_file("/opt/dormant/bin/dormant.backup")?;
+                    tracing::info!("Update completed successfully");
                 }
                 Err(error) => {
                     tracing::error!("Installation failed: {}", error);
                     tracing::error!("Rollback to previous version");
+
                     rollback_install()?;
                     start_service()?;
+
+                    return Err(error);
                 }
             }
 
@@ -85,12 +100,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         else {
             remove_dir_all("/tmp/dormant_temp/")?;
             return Err(std::io::Error::other("SHA-256 verification failed").into());
-
         }
     }
     else {
         tracing::info!("Dormant is already up-to-date");
-
     }
 
     Ok(())
