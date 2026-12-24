@@ -57,11 +57,13 @@ pub fn backup_current_daemon() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 pub fn prepare_install() -> Result<(), Box<dyn std::error::Error>> {
-    if Path::new("/opt/dormant/bin/.dormant.new").try_exists()? {
-        std::fs::remove_file("/opt/dormant/bin/.dormant.new")?;
+    let new_daemon = Path::new("/opt/dormant/bin/.dormant.new");
+
+    if new_daemon.is_dir() {
+        std::fs::remove_dir_all(new_daemon)?;
     }
-    else {
-        std::fs::create_dir_all("/opt/dormant/bin/.dormant.new")?;
+    else if new_daemon.try_exists()? {
+        std::fs::remove_file(new_daemon)?;
     }
 
     std::fs::copy("/tmp/dormant_temp/staging/bin/dormant", "/opt/dormant/bin/.dormant.new")?;
