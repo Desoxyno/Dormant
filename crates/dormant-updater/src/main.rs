@@ -29,7 +29,7 @@ fn main() {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     // let local_version = get_version_dormant()?;
 
-    let local_version = "0.1.0";
+    let local_version = get_version_dormant()?;
 
     let remote_release: Release = fetch_latest_release()?;
 

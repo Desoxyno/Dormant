@@ -82,7 +82,31 @@ fn run(engine : &mut DecisionEngine, cpu_previous_stats: &mut Vec<u64>, network_
     }
 }
 
+fn manage_arguments() -> Option<&'static str> {
+    let mut args_iterator = std::env::args();
+
+    match args_iterator.nth(1) {
+    Some(argument) => {
+        if argument == "--version" {
+            return Some(env!("CARGO_PKG_VERSION"));
+        }
+        else {
+            tracing::warn!("Argument inconnu");
+            return None;
+        }
+    }
+    None => {
+        return None;
+    }
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    
+    if let Some(version) = manage_arguments() {
+        println!("{}", version);
+        return Ok(())
+    };
 
     tracing_subscriber::fmt()
     .with_max_level(tracing::Level::INFO)
