@@ -18,6 +18,16 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Set package version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sed -i "0,/^version = .*/s//version = \"$VERSION\"/" Cargo.toml
+          echo "Building Dormant version $VERSION"
+
+      - name: Verify package version
+        run: |
+          grep '^version = ' Cargo.toml
+
       - name: Compile binaries
         run: cargo build --release --workspace
 
